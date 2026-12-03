@@ -212,6 +212,16 @@ export function install() {
     const c = collect();
     return JSON.stringify({ route: c.route, sid: A.sid, app: appState(), hidden: c.hidden, texts: c.texts.slice(0, 300), items: c.items.map(({ f, ...r }) => r), idle: idle() });
   };
+  // Android's host public instance may lack scrollTo; the ScrollView component instance above it has it.
+  const scrollHost = (host, o) => {
+    const pub = host.stateNode && host.stateNode.canonical && host.stateNode.canonical.publicInstance;
+    if (pub && typeof pub.scrollTo === 'function') return pub.scrollTo(o);
+    for (let f = host.return; f; f = f.return) {
+      const n = f.stateNode;
+      if (n && typeof n.scrollTo === 'function') return n.scrollTo(o);
+    }
+    throw new Error('no scrollTo on this scroll view');
+  };
   A.scroll = (dir, idx) => {
     ALL = true;
     const c = collect();
@@ -225,7 +235,7 @@ export function install() {
     const sign = dir === 'down' || dir === 'right' ? 1 : -1;
     const target = dir === 'top' ? 0 : dir === 'bottom' ? max : Math.min(max, Math.max(0, off + sign * 0.8 * vlen));
     const t0 = Date.now();
-    try { x.host.stateNode.canonical.publicInstance.scrollTo(horiz ? { x: target, animated: false } : { y: target, animated: false }); }
+    try { scrollHost(x.host, horiz ? { x: target, animated: false } : { y: target, animated: false }); }
     catch (e) { return JSON.stringify({ err: 'scrollTo failed: ' + ((e && e.message) || e) }); }
     return JSON.stringify({ ok: true, t0, from: Math.round(off), to: Math.round(target), max: Math.round(max), n: cand.length });
   };
@@ -310,7 +320,7 @@ export function install() {
     const ic = horiz ? it.at[0] + it.at[2] / 2 : it.at[1] + it.at[3] / 2, vc = horiz ? sv.r.x + sv.r.width / 2 : sv.r.y + sv.r.height / 2;
     const target = Math.min(max, Math.max(0, off + ic - vc));
     const t0 = Date.now();
-    try { sv.host.stateNode.canonical.publicInstance.scrollTo(horiz ? { x: target, animated: false } : { y: target, animated: false }); }
+    try { scrollHost(sv.host, horiz ? { x: target, animated: false } : { y: target, animated: false }); }
     catch (e) { return JSON.stringify({ err: 'scrollTo failed: ' + ((e && e.message) || e) }); }
     return JSON.stringify({ ok: true, moved: true, t0 });
   };

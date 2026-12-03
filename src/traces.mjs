@@ -16,7 +16,7 @@ export function fromHeader(l) {
   if ((m = l.match(/^ok opened (\S+)/))) return `link ${m[1]}`;
   if ((m = l.match(/^ok goto (\w+)/))) return `goto ${m[1]}`;
   if ((m = l.match(/^ok press(?: \(real touch\))? @\d+ \w+ "(.*?)"(?: "(.*?)")?(?: ·| \()/))) return `press ${q(m[1])}`;
-  if ((m = l.match(/^ok type @\d+ input "(.*?)".* → value="(.*)" ·/))) return `type ${q(m[1])} ${SECRET.test(m[1]) ? '<redacted>' : redact(m[2])}`;
+  if ((m = l.match(/^ok type @\d+ input "(.*?)".* → value="(.*)" ·/))) return `type ${q(m[1])} ${SECRET.test(m[1]) || m[2] === '***' ? '<redacted>' : redact(m[2])}`;
   if ((m = l.match(/^ok submit @\d+ input "(.*?)"/))) return `submit ${q(m[1])}`;
   return null;
 }
