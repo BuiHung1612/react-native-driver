@@ -2,13 +2,45 @@
   "name": "react-native-driver",
   "version": "0.1.0",
   "description": "Drive React Native dev builds from the React fiber tree over Metro's Hermes inspector: fast, deterministic actions for AI agents, plus an auto-generated agent map and verified recipes. Zero dependencies, no app changes.",
-  "keywords": ["react-native", "hermes", "agent", "ai", "e2e", "testing", "automation", "cdp", "metro"],
+  "keywords": [
+    "react-native",
+    "hermes",
+    "agent",
+    "ai",
+    "e2e",
+    "testing",
+    "automation",
+    "cdp",
+    "metro"
+  ],
   "license": "MIT",
   "type": "module",
-  "bin": { "rn-driver": "bin/rn-driver.mjs" },
-  "files": ["bin", "src", "examples", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/" },
-  "repository": { "type": "git", "url": "git+https://github.com/OWNER/react-native-driver.git" },
-  "publishConfig": { "access": "public" }
+  "bin": {
+    "rn-driver": "bin/rn-driver.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BuiHung1612/react-native-driver.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/BuiHung1612/react-native-driver#readme",
+  "bugs": {
+    "url": "https://github.com/BuiHung1612/react-native-driver/issues"
+  },
+  "author": "BuiHung1612"
 }

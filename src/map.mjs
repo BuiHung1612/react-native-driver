@@ -22,7 +22,8 @@ export function linksFromSource(src) {
 }
 
 export function parseScreen(text) {
-  const route = (text.match(/route (\w+)/) || [])[1] || null;
+  // Only the header line ("ok ... · route X" / "screen · rev N · route X"): screen text can contain the word "route" too.
+  const route = ((text.split('\n')[0] || '').match(/· route (\w+)/) || [])[1] || null;
   const items = [];
   for (const l of text.split('\n')) {
     const m = l.match(/^@\d+ (\w+) "(.*?)"(?: "(.*?)")?(.*)$/);
@@ -108,12 +109,16 @@ export async function main() {
   const home = parseScreen(start.out).route;
   for (const l of links) {
     const before = errCount();
-    const r = l.path && SCHEME ? rn('link', `${SCHEME}://${l.path}`) : rn('goto', l.screen);
-    const { route, items } = parseScreen(r.out);
+    let viaLink = !!(l.path && SCHEME);
+    let r = viaLink ? rn('link', `${SCHEME}://${l.path}`) : rn('goto', l.screen);
+    let { route, items } = parseScreen(r.out);
+    // The route that opened must be the screen we asked for (linking keys are route names); a wrong path would otherwise be mapped as the previous screen.
+    if (viaLink && route !== l.screen) { r = rn('goto', l.screen); ({ route, items } = parseScreen(r.out)); viaLink = false; }
+    if (r.ok && route && route !== l.screen) { unreadable++; console.error(`opened route "${route}" instead of "${l.screen}" (wrong link path, or the screen needs params); not mapped.`); continue; }
     if (!r.ok || !route) { unreadable++; console.error(`could not read screen "${l.screen}": ${(r.err || r.out).trim().split('\n')[0]}`); continue; }
     if (errCount() > before) die(`"${l.screen}" raised a JS error when opened (it probably needs params or state). The app may be on an error screen: restart it, remove "${l.screen}" from --routes and re-run. Nothing was written.`);
     const d = describeItems(items);
-    md += `### ${l.screen}\n- ${l.path && SCHEME ? `link: \`${SCHEME}://${l.path}\`` : `goto: \`goto ${l.screen}\``} (route \`${route}\`)\n- controls: ${san(d.list) || '(none found)'}${d.more ? ` (+${d.more} more)` : ''}\n${d.longLabels ? `- long-label controls (cards, rows): ${d.longLabels}, e.g. ${d.longExamples.map((x) => '`' + san(x) + '`').join(', ')}\n` : ''}\n`;
+    md += `### ${l.screen}\n- ${viaLink ? `link: \`${SCHEME}://${l.path}\`` : `goto: \`goto ${l.screen}\``} (route \`${route}\`)\n- controls: ${san(d.list) || '(none found)'}${d.more ? ` (+${d.more} more)` : ''}\n${d.longLabels ? `- long-label controls (cards, rows): ${d.longLabels}, e.g. ${d.longExamples.map((x) => '`' + san(x) + '`').join(', ')}\n` : ''}\n`;
   }
   if (home) rn('goto', home);
   if (unreadable) die(`${unreadable} screen(s) could not be read; nothing was written.`);

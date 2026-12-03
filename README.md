@@ -94,6 +94,10 @@ System alerts live outside the React tree, so the driver cannot see or tap them,
 - Async handlers are tracked until they settle.
 - `eval`, `goto` and recipes run code or navigate in your app: use them on dev builds and test accounts.
 
+## Releasing
+
+Bump `version` in `package.json`, commit, then `git tag vX.Y.Z && git push --tags`. The Release workflow checks the tag matches `package.json`, runs the tests, publishes to npm with provenance (skipped if that version is already on npm) and creates a GitHub Release. It needs an npm automation token in the repository secret `NPM_TOKEN`.
+
 ## Development
 
 ```sh

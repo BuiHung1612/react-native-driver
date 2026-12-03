@@ -20,6 +20,7 @@ test('parseScreen reads route and controls; unreadable output has no route', () 
   assert.equal(p.items[0].covered, true);
   assert.equal(p.items[2].notTouchable, true);
   assert.equal(parseScreen('error: Metro not reachable').route, null);
+  assert.equal(parseScreen('ok opened x://orders · idle 1ms · · rev 3 · route Orders\n· Your route is shown here').route, 'Orders');
 });
 
 test('describeItems counts long labels and reports the cap', () => {
