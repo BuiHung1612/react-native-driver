@@ -132,14 +132,16 @@ async function findPage() {
   if (PORT_FLAG) {
     const l = await targetsOn(PORT_FLAG);
     if (!l) fail(`Metro not reachable on :${PORT_FLAG} (start it, or pass the right --port).`);
-    const pages = ok(l), page = APP ? pages.find((p) => (p.title + p.description).includes(APP)) : pages[0];
-    if (!page) fail(`No debuggable app on :${PORT_FLAG}. Open the dev build. Targets: ${l.map((p) => p.title).join(', ') || 'none'}`);
+    const pages = ok(l).filter((p) => !APP || (p.title + p.description).includes(APP));
+    if (!pages.length) fail(`No debuggable app on :${PORT_FLAG}${APP ? ` matching "${APP}"` : ''}. Open the dev build. Targets: ${l.map((p) => p.title).join(', ') || 'none'}`);
+    if (pages.length > 1) fail(`Several apps are debuggable on :${PORT_FLAG}: ${pages.map((p) => `"${p.title}"`).join(', ')}. Pass --app <title substring> to pick one.`);
+    const page = pages[0];
     return { port: PORT_FLAG, page };
   }
   const found = [];
   for (const port of ['8081', '8082', '8083', '19000']) { const l = await targetsOn(port); if (l) for (const p of ok(l)) if (!APP || (p.title + p.description).includes(APP)) found.push({ port, page: p }); }
   if (!found.length) fail('No debuggable React Native app found on Metro ports 8081/8082/8083/19000. Start Metro and open the dev build, or pass --port <n> (and --app <title> to pick one).');
-  if (new Set(found.map((x) => x.port)).size > 1) fail(`Several apps are debuggable: ${found.map((x) => `:${x.port} "${x.page.title}"`).join(', ')}. Pass --port <n> or --app <title substring>.`);
+  if (found.length > 1) fail(`Several apps are debuggable: ${found.map((x) => `:${x.port} "${x.page.title}"`).join(', ')}. Pass --app <title substring> (and --port <n>) to pick one.`);
   return found[0];
 }
 async function connect() {

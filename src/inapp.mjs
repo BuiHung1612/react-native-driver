@@ -62,7 +62,8 @@ export function install() {
     rects.set(hf, r);
     return r;
   };
-  const contentHost = (h) => { const q = [h.child]; let n = 0; while (q.length && n++ < 60) { const x = q.shift(); if (!x) continue; if (x.sibling) q.push(x.sibling); if (x.tag === 5 && /ScrollContentView/.test(String(x.type))) return x; if (x.child) q.push(x.child); } return null; };
+  // iOS names the content view (RCTScrollContentView); Android does not, so fall back to the first host view inside the scroll view.
+  const contentHost = (h) => { const q = [h.child]; let first = null, n = 0; while (q.length && n++ < 60) { const x = q.shift(); if (!x) continue; if (x.sibling) q.push(x.sibling); if (x.tag === 5) { if (/ScrollContentView/.test(String(x.type))) return x; first = first || x; } if (x.child) q.push(x.child); } return first; };
   const firstHost = (f) => { let x = f.child; while (x && x.tag !== 5) x = x.child; return x; };
   const flat = (st) => (Array.isArray(st) ? st.reduce((a, x) => Object.assign(a, flat(x)), {}) : st && typeof st === 'object' ? st : {});
   const clear = (c) => c == null || c === 'transparent' || c === 0 || (typeof c === 'string' && (/^rgba\(.*,\s*0(\.0+)?\)$/.test(c) || /^#[0-9a-fA-F]{6}00$/.test(c)));
