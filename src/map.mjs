@@ -17,7 +17,7 @@ export function linksFromSource(src) {
   for (const m of block.matchAll(/(\w+):\s*\{\s*path:\s*'([\w-]+)',\s*screens:\s*\{([^}]*)\}/g))
     for (const s of m[3].matchAll(/(\w+):\s*'([\w-]+)'/g)) out.push({ screen: s[1], path: `${m[2]}/${s[2]}` });
   const flat = block.replace(/(\w+):\s*\{\s*path:[^}]*\{[^}]*\}\s*,?\s*\}/g, '');
-  for (const m of flat.matchAll(/^\s+(\w+):\s*'([^':]+)',?$/gm)) out.push({ screen: m[1], path: m[2] });
+  for (const m of flat.matchAll(/^\s+(\w+):\s*'([^':]+)',?$/gm)) if (m[1] !== 'initialRouteName') out.push({ screen: m[1], path: m[2] });
   return out;
 }
 

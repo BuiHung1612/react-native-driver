@@ -97,7 +97,7 @@ if (cmd === 'system') {
   let els = [], tap;
   if (D) {
     const M = process.env.MOBILECLI || (() => { try { return execFileSync('sh', ['-c', 'command -v mobilecli || ls ~/.npm/_npx/*/node_modules/@mobilenext/mobilecli-darwin-arm64/mobilecli-darwin-arm64 | head -1'], { encoding: 'utf8' }).trim(); } catch { return ''; } })();
-    if (!M) fail('iOS: needs mobilecli (npm i -g @mobilenext/mobilecli, or set MOBILECLI) to tap system dialogs');
+    if (!M) fail('iOS: tapping a system dialog needs mobilecli, which was not found. Install it (npm i -g @mobilenext/mobilecli, or set MOBILECLI=<path>), or tap the dialog by hand in the Simulator window. rn-driver commands themselves keep working while a dialog is open; avoid dialogs with `link` (default, no "Open in app?") and `permissions <bundle id>`.');
     const dump = () => execFileSync(M, ['dump', 'ui', '--device', D, '--format', 'text'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     let out;
     try { out = dump(); } catch (e) {
