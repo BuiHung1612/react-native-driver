@@ -1,0 +1,21 @@
+[
+  {
+    "id": "search",
+    "name": "Search for a product",
+    "note": "Steps are the same commands you would type: link, press, type, submit, wait, snap, scroll, goto, ...",
+    "params": { "q": "shoes" },
+    "setup": ["link myapp://search"],
+    "steps": ["type Search {{q}}", "submit Search"],
+    "expect": { "has": ["Results"], "hasNot": ["No results"] }
+  },
+  {
+    "id": "set-quantity",
+    "name": "Set a cart line's quantity",
+    "note": "`step *N` repeats a step (0-20). `{{qty-1}}` is integer arithmetic on a parameter. A leading `?` makes a step optional.",
+    "params": { "qty": 3 },
+    "setup": ["link myapp://cart"],
+    "steps": ["press Increase quantity *{{qty-1}}", "snap"],
+    "teardown": ["?press Remove"],
+    "expect": "value=\"{{qty}}\""
+  }
+]
