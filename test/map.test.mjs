@@ -50,3 +50,11 @@ test('traces: quoted targets survive, repeats are kept, refusals are counted, em
   assert.deepEqual(d.steps, ['press Plus', 'press Plus']);
   assert.equal(d._refused_attempts, 1);
 });
+
+test('traces: secret-looking inputs are not copied into drafts', () => {
+  assert.equal(fromHeader('ok type @4 input "Password" value="" → value="hunter2" · idle 1ms'), 'type Password <redacted>');
+});
+
+test('parseScreen keeps route names with dashes and dots', () => {
+  assert.equal(parseScreen('ok goto X · idle 1ms · route Order-Detail.List').route, 'Order-Detail.List');
+});

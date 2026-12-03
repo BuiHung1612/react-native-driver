@@ -89,3 +89,9 @@ test('a Button whose label is on the inner touchable and text on the outer still
   const { scan } = boot([outer]);
   assert.equal(scan().items.length, 1);
 });
+
+test('secure text inputs never expose their value', () => {
+  const input = comp('TextInput', { onChangeText() {}, value: 'hunter2', secureTextEntry: true, placeholder: 'Password' }, [host('RCTView', {}, [], R(0, 0, 100, 40))]);
+  const { scan } = boot([input]);
+  assert.equal(scan().items[0].value, '***');
+});

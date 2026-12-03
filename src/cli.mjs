@@ -149,6 +149,9 @@ async function connect() {
   PORT = port;
   const dir = `${os.tmpdir()}/rn-driver-${typeof process.getuid === 'function' ? process.getuid() : 'u'}`;
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const st = fs.lstatSync(dir);
+  if (!st.isDirectory() || (typeof process.getuid === 'function' && st.uid !== process.getuid())) fail(`${dir} is not a directory owned by you; remove it and retry.`);
+  if (st.mode & 0o077) fs.chmodSync(dir, 0o700);
   STATE = `${dir}/${PORT}-${crypto.createHash('sha1').update(String(page.id) + page.title).digest('hex').slice(0, 12)}.json`;
   await lock(`${STATE}.lock`);
   ws = new WebSocket(page.webSocketDebuggerUrl, { headers: { Origin: `http://localhost:${PORT}` } });
@@ -346,9 +349,13 @@ async function act(op, sel, arg) {
 async function runStep(step) {
   let c, r;
   try { [c, r] = splitStep(step); } catch (e) { if (e instanceof StepError) { console.log('failed: ' + e.message); return false; } throw e; }
-  const code = process.exitCode;
+  // Judge this step alone: a failure left in exitCode by an earlier (optional) step must not hide this one.
+  const prev = process.exitCode;
+  process.exitCode = 0;
   try { await run(c, r); } catch (e) { if (!(e instanceof Stop)) throw e; process.exitCode = 2; }
-  return !(process.exitCode && process.exitCode !== code);
+  const failed = !!process.exitCode;
+  process.exitCode = failed ? 2 : prev;
+  return !failed;
 }
 async function quiet(fn) {
   const log = console.log, buf = [];
@@ -443,7 +450,7 @@ async function run(cmd, rest) {
     if (viaApp.ok) t1 = viaApp.t0;
     else {
       try { const D = pickDevice(); if (!D) throw new Error('no booted simulator'); execFileSync('xcrun', ['simctl', 'openurl', D, u], { stdio: 'ignore' }); }
-      catch { execFileSync('adb', ['shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', u], { stdio: 'ignore' }); }
+      catch { if (/[\r\n]/.test(u)) fail('the URL cannot contain a newline'); execFileSync('adb', ['shell', `am start -a android.intent.action.VIEW -d '${u.replace(/'/g, `'\\''`)}'`], { stdio: 'ignore' }); }
     }
     const st = await settle(t1);
     let sc = assign(await call(`__rnDriver.scan(${ALLF})`));

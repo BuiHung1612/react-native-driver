@@ -26,10 +26,10 @@ export function install() {
       try { return os.apply(this, arguments); } catch (e) { fin(); throw e; }
     };
     const ce = console.error;
-    console.error = function () { A.errors.push({ t: Date.now(), msg: Array.prototype.map.call(arguments, (a) => String((a && a.message) || a)).join(' ').slice(0, 300) }); return ce.apply(console, arguments); };
+    console.error = function () { if (A.errors.length > 200) A.errors.shift(); A.errors.push({ t: Date.now(), msg: Array.prototype.map.call(arguments, (a) => String((a && a.message) || a)).join(' ').slice(0, 300) }); return ce.apply(console, arguments); };
     if (g.ErrorUtils) {
       const prev = g.ErrorUtils.getGlobalHandler();
-      g.ErrorUtils.setGlobalHandler((e, fatal) => { A.errors.push({ t: Date.now(), msg: (fatal ? 'FATAL ' : '') + String((e && e.message) || e).slice(0, 300) }); prev(e, fatal); });
+      g.ErrorUtils.setGlobalHandler((e, fatal) => { if (A.errors.length > 200) A.errors.shift(); A.errors.push({ t: Date.now(), msg: (fatal ? 'FATAL ' : '') + String((e && e.message) || e).slice(0, 300) }); prev(e, fatal); });
     }
   }
   const nameOf = (f) => {
@@ -149,7 +149,7 @@ export function install() {
             const label = (kind === 'input' ? p.placeholder : null) || p.accessibilityLabel || p['aria-label'] || '';
             const id = p.testID || p.nativeID || '';
             const disabled = !!(p.disabled || (p.accessibilityState && p.accessibilityState.disabled) || p.editable === false || cdis);
-            const value = kind === 'input' ? String(p.value == null ? (p.defaultValue || '') : p.value).slice(0, 40) : kind === 'switch' ? p.value : undefined;
+            const value = kind === 'input' ? (p.secureTextEntry ? '***' : String(p.value == null ? (p.defaultValue || '') : p.value).slice(0, 40)) : kind === 'switch' ? p.value : undefined;
             const fp = [kind, nm, id, label, dsc.text, dsc.icon].join('|');
             const r = rectOf(firstHost(f));
             const item = { kind, nm, id, label, text: dsc.text, icon: dsc.icon, disabled, value, fp, f, order, np, h: hids.get(fn), vis: inView(r, clips), own: p.pointerEvents, at: r ? [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] : null };
